@@ -1,0 +1,84 @@
+{
+    "video": "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/public/video/narration_job_2_20261120_113312_sound.mp4",
+    "checked_at": "2026-11-20T22:50:28+01:00",
+    "passed": true,
+    "checks": {
+        "exists": {
+            "ok": true,
+            "detail": "fichier présent: narration_job_2_20261120_113312_sound.mp4"
+        },
+        "video_stream": {
+            "ok": true,
+            "detail": "flux vidéo: h264"
+        },
+        "resolution": {
+            "ok": true,
+            "detail": "1920x1080 (attendu 1920x1080)"
+        },
+        "framerate": {
+            "ok": true,
+            "detail": "60 fps (attendu 60)"
+        },
+        "duration": {
+            "ok": true,
+            "detail": "239.07 s (bornes 1�??900)"
+        },
+        "audio_stream": {
+            "ok": true,
+            "detail": "audio aac 2ch"
+        },
+        "loudness": {
+            "ok": true,
+            "detail": "-15.9 LUFS (cible -16)"
+        },
+        "no_black": {
+            "ok": true,
+            "detail": "0.00 s de noir consécutif"
+        },
+        "no_freeze": {
+            "ok": true,
+            "detail": "0.00 s d'image figée"
+        },
+        "frame_samples": {
+            "ok": true,
+            "detail": "3 captures de contrôle"
+        },
+        "frame_contrast": {
+            "ok": true,
+            "detail": "écart-type minimal 25.7 (plancher 12)"
+        },
+        "frame_exposure": {
+            "ok": true,
+            "detail": "part sombre 83.2�??86.2 %"
+        },
+        "safe_margins": {
+            "ok": true,
+            "detail": "bord clair 0.00 % (max 6 %)"
+        },
+        "frames_distinct": {
+            "ok": true,
+            "detail": "écart moyen relatif entre captures 8.4 %"
+        },
+        "not_duplicate": {
+            "ok": true,
+            "detail": "aucun rendu comparable en mémoire"
+        },
+        "panel_content": {
+            "ok": true,
+            "detail": "contraste panneau minimal 28.5"
+        },
+        "avatar_content": {
+            "ok": true,
+            "detail": "contraste avatar minimal 23.9"
+        },
+        "header_content": {
+            "ok": true,
+            "detail": "contraste en-tête minimal 16.2"
+        }
+    },
+    "frames": [
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/2/frame_1.jpg",
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/2/frame_2.jpg",
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/2/frame_3.jpg"
+    ]
+}

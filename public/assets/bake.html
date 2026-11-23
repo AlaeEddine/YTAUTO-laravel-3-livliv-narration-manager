@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Asset baker</title>
+<style>html,body{margin:0;background:transparent}canvas{display:block}</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const params = new URLSearchParams(location.search);
+const modelUrl = params.get('model');
+const size = Math.min(1024, Math.max(256, Number(params.get('size')) || 512));
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(size, size, false);
+renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.01, 100);
+
+scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x101820, 1.15));
+
+const key = new THREE.DirectionalLight(0xffffff, 2.4);
+key.position.set(3, 4, 5);
+scene.add(key);
+
+const rim = new THREE.DirectionalLight(0xffd9a0, 1.6);
+rim.position.set(-4, 2, -3);
+scene.add(rim);
+
+let object = null;
+
+async function load() {
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync(modelUrl);
+    object = gltf.scene;
+
+    const box = new THREE.Box3().setFromObject(object);
+    const center = box.getCenter(new THREE.Vector3());
+    const radius = Math.max(0.001, box.getBoundingSphere(new THREE.Sphere()).radius);
+
+    object.position.sub(center);
+    scene.add(object);
+
+    const distance = radius / Math.sin((camera.fov * Math.PI) / 360) * 1.05;
+    camera.position.set(0, radius * 0.18, distance);
+    camera.lookAt(0, 0, 0);
+
+    renderer.render(scene, camera);
+    window.__ready = true;
+    return { radius };
+}
+
+// One frame per call keeps the bake deterministic: the caller owns the index.
+window.renderFrame = (index, total, tilt = 0.12) => {
+    if (!object) return null;
+    const angle = (index / Math.max(1, total)) * Math.PI * 2;
+    object.rotation.set(tilt, angle, 0);
+    renderer.render(scene, camera);
+    return renderer.domElement.toDataURL('image/png');
+};
+
+window.__bakeReady = load().then(() => true).catch((error) => {
+    window.__error = String(error && error.message ? error.message : error);
+    return false;
+});
+</script>
+</body>
+</html>

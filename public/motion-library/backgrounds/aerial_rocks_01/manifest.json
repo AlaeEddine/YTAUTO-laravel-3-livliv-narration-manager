@@ -1,0 +1,39 @@
+{
+    "id": "ph-aerial-rocks-01",
+    "name": "Aerial Rocks 01",
+    "category": "background",
+    "tags": [
+        "terrain",
+        "outdoor",
+        "natural",
+        "rock",
+        "aerial",
+        "texture",
+        "polyhaven"
+    ],
+    "sectors": [
+        "generic"
+    ],
+    "style": "photographic texture",
+    "colours": [],
+    "formats": [
+        "jpg"
+    ],
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "https://polyhaven.com/a/aerial_rocks_01",
+    "restrictions": "CC0: commercial use allowed, attribution not required.",
+    "imported_at": "2026-11-16T03:01:31+01:00",
+    "file": "aerial_rocks_01_diff_1k.jpg",
+    "sha256": "0f184f4a1da57342d240086b5abfb804bb129bc649024c9546b054bb918264b7",
+    "bytes": 812635
+}

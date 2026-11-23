@@ -1,0 +1,32 @@
+{
+    "palette": {
+        "bg1": "#0A0F1F",
+        "bg2": "#12243A",
+        "primary": "#19C6B5",
+        "accent": "#F0B429",
+        "text": "#EAF2FB"
+    },
+    "pattern": "grid",
+    "icon": "briefcase",
+    "transition": "fade",
+    "mood": "premium",
+    "energy": 0.7,
+    "focus": "salary",
+    "art_direction": "premium_product",
+    "assets": {
+        "sector": "finance",
+        "tags": [
+            "contrat",
+            "salaire",
+            "casablanca"
+        ]
+    },
+    "keywords": [
+        "salaire",
+        "Casablanca",
+        "CDI"
+    ],
+    "source": "qwen",
+    "version": 1,
+    "model": "qwen3.5:4b"
+}

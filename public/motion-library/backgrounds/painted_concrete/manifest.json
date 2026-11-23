@@ -1,0 +1,38 @@
+{
+    "id": "ph-painted-concrete",
+    "name": "Painted Concrete",
+    "category": "background",
+    "tags": [
+        "floor",
+        "indoor",
+        "plaster-concrete",
+        "concrete",
+        "texture",
+        "polyhaven"
+    ],
+    "sectors": [
+        "generic"
+    ],
+    "style": "photographic texture",
+    "colours": [],
+    "formats": [
+        "jpg"
+    ],
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "https://polyhaven.com/a/painted_concrete",
+    "restrictions": "CC0: commercial use allowed, attribution not required.",
+    "imported_at": "2026-11-16T03:01:29+01:00",
+    "file": "painted_concrete_diff_1k.jpg",
+    "sha256": "eac7181921fdafb99aa46be75b664b32387c203e11e11b69ef352ad2aaae1203",
+    "bytes": 995059
+}

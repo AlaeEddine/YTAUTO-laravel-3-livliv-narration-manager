@@ -1,0 +1,26 @@
+{
+    "palette": {
+        "bg1": "#0F1421",
+        "bg2": "#1A2332",
+        "primary": "#00D4FF",
+        "accent": "#FFD700",
+        "text": "#FFFFFF"
+    },
+    "pattern": "grid",
+    "icon": "briefcase",
+    "transition": "wipe",
+    "mood": "energetic",
+    "energy": 0.8,
+    "focus": "job",
+    "art_direction": "corporate",
+    "assets": {
+        "sector": "generic",
+        "tags": []
+    },
+    "keywords": [
+        "CDI"
+    ],
+    "source": "qwen",
+    "version": 1,
+    "model": "qwen3.5:4b"
+}

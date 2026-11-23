@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>avatar bench</title>
+<style>body{margin:0;background:#111} canvas{position:fixed;left:-4000px;top:0}</style>
+<script type="importmap">
+{ "imports": { "@livliv-dev/player": "/livliv/dist/index.js" } }
+</script>
+</head>
+<body>
+<canvas id="stage" width="1920" height="1080"></canvas>
+<canvas id="avatar" width="900" height="1350"></canvas>
+<script type="module">
+const { Player } = await import('@livliv-dev/player');
+const stage = document.getElementById('stage');
+const ctx = stage.getContext('2d');
+const avatarCanvas = document.getElementById('avatar');
+const player = new Player(avatarCanvas, { autoplay: false, idle: false, followPointer: false, maxPixelRatio: 1 });
+await player.load('/livliv/characters/avatar-yt-src/');
+
+const base = { ...player.params };
+const pose = { params: base, move: { x: 0, y: 0, s: 1 }, expr: {}, view: { x: 0, y: 0, zoom: 1, head: false } };
+
+// static background pre-render
+const bg = document.createElement('canvas');
+bg.width = 1920; bg.height = 1080;
+const g = bg.getContext('2d');
+const grad = g.createLinearGradient(0, 0, 1920, 1080);
+grad.addColorStop(0, '#0a0f1f'); grad.addColorStop(1, '#1a1033');
+g.fillStyle = grad; g.fillRect(0, 0, 1920, 1080);
+g.strokeStyle = 'rgba(120,160,200,0.08)';
+for (let x = 0; x < 1920; x += 64) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 1080); g.stroke(); }
+for (let y = 0; y < 1080; y += 64) { g.beginPath(); g.moveTo(0, y); g.lineTo(1920, y); g.stroke(); }
+
+const N = 30;
+const times = [];
+for (let i = 0; i < N; i++) {
+    const t0 = performance.now();
+    const t = i / 60;
+    pose.params = { ...base, angleX: 2 * Math.sin(t), angleY: -6 * Math.max(0, Math.sin(t * 2)), eyeBallY: -0.2, mouthOpen: 0.3 + 0.25 * Math.sin(t * 9), smile: 0.5, breath: 0.5 + 0.3 * Math.sin(t * 1.4) };
+    const ta = performance.now();
+    player.renderPose(pose, 1 / 60, [900, 1350]);
+    const tb = performance.now();
+    ctx.drawImage(bg, 0, 0);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(1245, 56, 603, 904, 32);
+    ctx.clip();
+    ctx.drawImage(avatarCanvas, 1245, 56, 603, 904);
+    ctx.restore();
+    ctx.fillStyle = '#fff';
+    ctx.font = '700 62px "Segoe UI", sans-serif';
+    ctx.fillText('Titre de l offre exemple', 72, 300);
+    for (let b = 0; b < 32; b++) {
+        ctx.fillStyle = 'rgba(25,198,181,0.8)';
+        ctx.fillRect(1250 + b * 18, 1040 - (20 + 20 * Math.sin(t * 6 + b)), 8, 40);
+    }
+    const tc = performance.now();
+    const url = stage.toDataURL('image/jpeg', 0.9);
+    const td = performance.now();
+    times.push({ avatar: tb - ta, composite: tc - tb, jpeg: td - tc, bytes: url.length * 0.75 });
+}
+const avg = (k) => (times.reduce((s, x) => s + x[k], 0) / times.length).toFixed(1);
+window.__bench = { avatar: avg('avatar'), composite: avg('composite'), jpeg: avg('jpeg'), bytes: Math.round(times.reduce((s, x) => s + x.bytes, 0) / times.length) };
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+{
+    "video": "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/public\\video/narration_job_27_20261123_151727_sound.mp4",
+    "checked_at": "2026-11-23T15:42:46+01:00",
+    "passed": false,
+    "checks": {
+        "exists": {
+            "ok": true,
+            "detail": "fichier présent: narration_job_27_20261123_151727_sound.mp4"
+        },
+        "video_stream": {
+            "ok": true,
+            "detail": "flux vidéo: h264"
+        },
+        "resolution": {
+            "ok": true,
+            "detail": "1920x1080 (attendu 1920x1080)"
+        },
+        "framerate": {
+            "ok": true,
+            "detail": "60 fps (attendu 60)"
+        },
+        "duration": {
+            "ok": true,
+            "detail": "242.95 s (bornes 1�??7200)"
+        },
+        "audio_stream": {
+            "ok": true,
+            "detail": "audio aac 2ch"
+        },
+        "loudness": {
+            "ok": true,
+            "detail": "-16.1 LUFS (cible -16)"
+        },
+        "lipsync": {
+            "ok": true,
+            "detail": "corrélation bouche/voix 0.81, ouverture max 0.78, bouche au silence 0.06 (2114 points)"
+        },
+        "no_black": {
+            "ok": true,
+            "detail": "0.00 s de noir consécutif"
+        },
+        "no_freeze": {
+            "ok": true,
+            "detail": "0.00 s d'image figée"
+        },
+        "frame_samples": {
+            "ok": true,
+            "detail": "3 captures de contrôle"
+        },
+        "frame_contrast": {
+            "ok": true,
+            "detail": "écart-type minimal 31.8 (plancher 12)"
+        },
+        "frame_exposure": {
+            "ok": true,
+            "detail": "part sombre 66.4�??73.8 %"
+        },
+        "safe_margins": {
+            "ok": true,
+            "detail": "bord clair 0.00 % (max 6 %)"
+        },
+        "frames_distinct": {
+            "ok": true,
+            "detail": "écart moyen relatif entre captures 9.1 %"
+        },
+        "not_duplicate": {
+            "ok": false,
+            "detail": "ressemblance 98.0 % avec le job 4"
+        },
+        "panel_content": {
+            "ok": true,
+            "detail": "contraste panneau minimal 33.8"
+        },
+        "avatar_content": {
+            "ok": true,
+            "detail": "contraste avatar minimal 33.2"
+        },
+        "header_content": {
+            "ok": true,
+            "detail": "contraste en-tête minimal 17.1"
+        }
+    },
+    "frames": [
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/27/frame_1.jpg",
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/27/frame_2.jpg",
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/27/frame_3.jpg"
+    ]
+}

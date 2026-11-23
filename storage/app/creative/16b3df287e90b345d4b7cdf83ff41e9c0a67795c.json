@@ -1,0 +1,31 @@
+{
+    "palette": {
+        "bg1": "#0A0F1F",
+        "bg2": "#12243A",
+        "primary": "#19C6B5",
+        "accent": "#F0B429",
+        "text": "#EAF2FB"
+    },
+    "pattern": "diagonal",
+    "icon": "briefcase",
+    "transition": "wipe",
+    "mood": "premium",
+    "energy": 0.5,
+    "focus": "location",
+    "art_direction": "premium_product",
+    "assets": {
+        "sector": "finance",
+        "tags": [
+            "office",
+            "contract"
+        ]
+    },
+    "keywords": [
+        "دار",
+        "البيضاء",
+        "عقد"
+    ],
+    "source": "qwen",
+    "version": 1,
+    "model": "qwen3.5:4b"
+}

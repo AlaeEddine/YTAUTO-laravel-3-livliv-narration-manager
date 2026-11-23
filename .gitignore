@@ -1,0 +1,40 @@
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/app/public/audio/*.wav
+/vendor
+.env
+.env.backup
+.env.production
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+auth.json
+npm-debug.log
+yarn-error.log
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+
+# Dépendances imbriquées (video-renderer/node_modules = 554 Mo)
+node_modules/
+
+# Secrets et backups d'environnement
+.env.*
+!.env.example
+client_secret_*.json
+*.pem
+*.key
+
+# Artefacts générés : 12,8 Go de vidéos + miniatures + SRT + caches.
+# Sans ces règles, git add . tentait d'envoyer 32 fichiers > 100 Mo.
+/bootstrap/cache/*.php
+/storage/app/public/
+/storage/framework/
+/storage/logs/
+*.log

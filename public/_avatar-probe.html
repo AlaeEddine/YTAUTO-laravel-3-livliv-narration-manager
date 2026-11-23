@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>avatar probe</title>
+<style>
+    body { margin: 0; background: #111; color: #eee; font: 14px system-ui; display: flex; gap: 8px; padding: 8px; }
+    figure { margin: 0; text-align: center; }
+    canvas { display: block; background: #222; }
+</style>
+<script type="importmap">
+{ "imports": { "@livliv-dev/player": "/livliv/dist/index.js" } }
+</script>
+</head>
+<body>
+<div id="wrap" style="display:flex;gap:8px"></div>
+<script type="module">
+const { Player } = await import('@livliv-dev/player');
+const wrap = document.getElementById('wrap');
+
+const cases = [
+    ['neutral', {}],
+    ['angleY +14', { angleY: 14 }],
+    ['angleY -14', { angleY: -14 }],
+    ['eyeBallY +0.7', { eyeBallY: 0.7 }],
+    ['eyeBallY -0.7', { eyeBallY: -0.7 }],
+    ['smile1 mouth.7', { smile: 1, mouthOpen: 0.7, vowel: 0.2 }],
+];
+
+const players = [];
+
+for (const [label, overrides] of cases) {
+    const fig = document.createElement('figure');
+    const canvas = document.createElement('canvas');
+    canvas.width = 300;
+    canvas.height = 450;
+    const cap = document.createElement('figcaption');
+    cap.textContent = label;
+    fig.append(canvas, cap);
+    wrap.append(fig);
+
+    const player = new Player(canvas, { autoplay: false, idle: true, followPointer: false, maxPixelRatio: 1 });
+    await player.load('/livliv/characters/avatar-yt-src/');
+    player.renderPose({
+        params: { ...player.params, ...overrides },
+        move: { x: 0, y: 0, s: 1 },
+        expr: {},
+        view: { x: 0, y: 0, zoom: 1, head: false },
+    }, 1 / 60, [300, 450]);
+
+    players.push(player);
+}
+
+window.__probeReady = true;
+</script>
+</body>
+</html>

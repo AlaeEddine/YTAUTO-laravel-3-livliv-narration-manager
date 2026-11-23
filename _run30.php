@@ -1,0 +1,20 @@
+<?php
+require 'vendor/autoload.php';
+$app = require 'bootstrap/app.php';
+$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+use App\Models\NarrationJob;
+use App\Jobs\RenderNarrationVideoJob;
+$src = NarrationJob::findOrFail(23);
+$copy = $src->replicate(['id']);
+$copy->source_ref = 'factory-fpm-'.now()->format('YmdHis');
+$copy->status = NarrationJob::STATUS_QUEUED;
+$copy->video_status = 'none';
+$copy->video_path = null; $copy->video_error = null; $copy->video_rendered_at = null; $copy->video_bytes = null;
+$copy->meta = is_array($src->meta) ? $src->meta : [];
+$copy->save();
+echo "job {$copy->id}\n";
+$t = microtime(true);
+RenderNarrationVideoJob::dispatchSync($copy->id);
+$copy->refresh();
+echo "status={$copy->video_status} path={$copy->video_path} elapsed=".round(microtime(true)-$t,1)."s\n";
+echo "video_error=".mb_substr((string)$copy->video_error,0,400)."\n";

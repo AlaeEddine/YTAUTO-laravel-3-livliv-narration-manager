@@ -1,0 +1,187 @@
+{
+    "generated_at": "2026-11-23T15:42:46+01:00",
+    "count": 9,
+    "assets": [
+        {
+            "id": "ph-camera-01-sprite",
+            "category": "3d-object",
+            "file": "sprite.png",
+            "formats": [
+                "png"
+            ],
+            "sectors": [
+                "technology",
+                "retail"
+            ],
+            "tags": [
+                "camera",
+                "technology",
+                "spin",
+                "baked"
+            ],
+            "duration": 4,
+            "licence": "CC0 1.0"
+        },
+        {
+            "id": "ph-megaphone-01-sprite",
+            "category": "3d-object",
+            "file": "sprite.png",
+            "formats": [
+                "png"
+            ],
+            "sectors": [
+                "industrial",
+                "retail"
+            ],
+            "tags": [
+                "megaphone",
+                "announcement",
+                "spin",
+                "baked"
+            ],
+            "duration": 4,
+            "licence": "CC0 1.0"
+        },
+        {
+            "id": "ph-aerial-rocks-01",
+            "category": "background",
+            "file": "aerial_rocks_01_diff_1k.jpg",
+            "formats": [
+                "jpg"
+            ],
+            "sectors": [
+                "generic"
+            ],
+            "tags": [
+                "terrain",
+                "outdoor",
+                "natural",
+                "rock",
+                "aerial",
+                "texture",
+                "polyhaven"
+            ],
+            "duration": 0,
+            "licence": "CC0 1.0"
+        },
+        {
+            "id": "ph-painted-concrete",
+            "category": "background",
+            "file": "painted_concrete_diff_1k.jpg",
+            "formats": [
+                "jpg"
+            ],
+            "sectors": [
+                "generic"
+            ],
+            "tags": [
+                "floor",
+                "indoor",
+                "plaster-concrete",
+                "concrete",
+                "texture",
+                "polyhaven"
+            ],
+            "duration": 0,
+            "licence": "CC0 1.0"
+        },
+        {
+            "id": "ph-rusty-metal-02",
+            "category": "background",
+            "file": "rusty_metal_02_diff_1k.jpg",
+            "formats": [
+                "jpg"
+            ],
+            "sectors": [
+                "generic"
+            ],
+            "tags": [
+                "metal",
+                "man made",
+                "dirty",
+                "wall",
+                "indoor",
+                "outdoor",
+                "texture",
+                "polyhaven"
+            ],
+            "duration": 0,
+            "licence": "CC0 1.0"
+        },
+        {
+            "id": "ambient-pad",
+            "category": "music",
+            "file": "bed.wav",
+            "formats": [
+                "wav"
+            ],
+            "sectors": [
+                "generic",
+                "finance",
+                "industrial"
+            ],
+            "tags": [
+                "bed",
+                "ambient",
+                "corporate",
+                "tension"
+            ],
+            "duration": 60,
+            "licence": "Generated in-house (no third-party rights)"
+        },
+        {
+            "id": "impact",
+            "category": "sound-effect",
+            "file": "impact.wav",
+            "formats": [
+                "wav"
+            ],
+            "sectors": [
+                "generic"
+            ],
+            "tags": [
+                "impact",
+                "transition",
+                "cue"
+            ],
+            "duration": 0.7,
+            "licence": "Generated in-house (no third-party rights)"
+        },
+        {
+            "id": "riser",
+            "category": "sound-effect",
+            "file": "riser.wav",
+            "formats": [
+                "wav"
+            ],
+            "sectors": [
+                "generic"
+            ],
+            "tags": [
+                "riser",
+                "transition",
+                "cue"
+            ],
+            "duration": 1.6,
+            "licence": "Generated in-house (no third-party rights)"
+        },
+        {
+            "id": "whoosh",
+            "category": "sound-effect",
+            "file": "whoosh.wav",
+            "formats": [
+                "wav"
+            ],
+            "sectors": [
+                "generic"
+            ],
+            "tags": [
+                "whoosh",
+                "transition",
+                "cue"
+            ],
+            "duration": 0.9,
+            "licence": "Generated in-house (no third-party rights)"
+        }
+    ]
+}

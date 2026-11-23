@@ -1,0 +1,38 @@
+{
+    "id": "ambient-pad",
+    "name": "Ambient pad bed",
+    "category": "music",
+    "tags": [
+        "bed",
+        "ambient",
+        "corporate",
+        "tension"
+    ],
+    "sectors": [
+        "generic",
+        "finance",
+        "industrial"
+    ],
+    "style": "",
+    "colours": [],
+    "formats": [
+        "wav"
+    ],
+    "width": 0,
+    "height": 0,
+    "duration": 60,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "Generated in-house (no third-party rights)",
+        "url": "",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "generated",
+    "restrictions": "",
+    "imported_at": "2026-11-16T02:40:48+01:00",
+    "file": "bed.wav",
+    "sha256": "a3e00c3fe2b8f6b707b52eba60fedeafb0ecd148984d02de99a060505a72a024",
+    "bytes": 11681610
+}

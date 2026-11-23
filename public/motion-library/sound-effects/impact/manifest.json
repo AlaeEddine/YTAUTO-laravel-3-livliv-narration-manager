@@ -1,0 +1,35 @@
+{
+    "id": "impact",
+    "name": "Impact",
+    "category": "sound-effect",
+    "tags": [
+        "impact",
+        "transition",
+        "cue"
+    ],
+    "sectors": [
+        "generic"
+    ],
+    "style": "",
+    "colours": [],
+    "formats": [
+        "wav"
+    ],
+    "width": 0,
+    "height": 0,
+    "duration": 0.7,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "Generated in-house (no third-party rights)",
+        "url": "",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "generated",
+    "restrictions": "",
+    "imported_at": "2026-11-16T02:45:30+01:00",
+    "file": "impact.wav",
+    "sha256": "e5091dca7da10d7b91d42c8b17da52c694392c65fddb483bfcda695225415dcd",
+    "bytes": 134478
+}

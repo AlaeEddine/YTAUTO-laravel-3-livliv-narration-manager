@@ -1,0 +1,32 @@
+{
+    "palette": {
+        "bg1": "#0A0F1F",
+        "bg2": "#12243A",
+        "primary": "#19C6B5",
+        "accent": "#F0B429",
+        "text": "#EAF2FB"
+    },
+    "pattern": "grid",
+    "icon": "briefcase",
+    "transition": "slide",
+    "mood": "energetic",
+    "energy": 0.7,
+    "focus": "job",
+    "art_direction": "premium_product",
+    "assets": {
+        "sector": "industrial",
+        "tags": [
+            "camion",
+            "ordinateur",
+            "document"
+        ]
+    },
+    "keywords": [
+        "recrutement",
+        "entretien",
+        "logistique"
+    ],
+    "source": "qwen",
+    "version": 1,
+    "model": "qwen3.5:4b"
+}

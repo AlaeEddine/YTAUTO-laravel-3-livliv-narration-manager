@@ -1,0 +1,33 @@
+{
+    "palette": {
+        "bg1": "#0A0F1F",
+        "bg2": "#12243A",
+        "primary": "#19C6B5",
+        "accent": "#F0B429",
+        "text": "#EAF2FB"
+    },
+    "pattern": "grid",
+    "icon": "truck",
+    "transition": "slide",
+    "mood": "premium",
+    "energy": 0.8,
+    "focus": "job",
+    "art_direction": "industrial",
+    "assets": {
+        "sector": "industrial",
+        "tags": [
+            "camion",
+            "route",
+            "permis",
+            "salaire"
+        ]
+    },
+    "keywords": [
+        "chauffeur",
+        "poids lourd",
+        "Dar Bouazza"
+    ],
+    "source": "qwen",
+    "version": 1,
+    "model": "qwen3.5:4b"
+}

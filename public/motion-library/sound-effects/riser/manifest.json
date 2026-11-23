@@ -1,0 +1,35 @@
+{
+    "id": "riser",
+    "name": "Riser",
+    "category": "sound-effect",
+    "tags": [
+        "riser",
+        "transition",
+        "cue"
+    ],
+    "sectors": [
+        "generic"
+    ],
+    "style": "",
+    "colours": [],
+    "formats": [
+        "wav"
+    ],
+    "width": 0,
+    "height": 0,
+    "duration": 1.6,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "Generated in-house (no third-party rights)",
+        "url": "",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "generated",
+    "restrictions": "",
+    "imported_at": "2026-11-16T02:45:31+01:00",
+    "file": "riser.wav",
+    "sha256": "7710854bac78375d6bc7d887fac13acc4dc46c84254fa7154b90055767d6ea15",
+    "bytes": 307278
+}

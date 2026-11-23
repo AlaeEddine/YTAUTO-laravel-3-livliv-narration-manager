@@ -1,0 +1,40 @@
+{
+    "id": "ph-rusty-metal-02",
+    "name": "Rusty Metal 02",
+    "category": "background",
+    "tags": [
+        "metal",
+        "man made",
+        "dirty",
+        "wall",
+        "indoor",
+        "outdoor",
+        "texture",
+        "polyhaven"
+    ],
+    "sectors": [
+        "generic"
+    ],
+    "style": "photographic texture",
+    "colours": [],
+    "formats": [
+        "jpg"
+    ],
+    "width": 1024,
+    "height": 1024,
+    "duration": 0,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "https://polyhaven.com/a/rusty_metal_02",
+    "restrictions": "CC0: commercial use allowed, attribution not required.",
+    "imported_at": "2026-11-16T03:01:30+01:00",
+    "file": "rusty_metal_02_diff_1k.jpg",
+    "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9",
+    "bytes": 564932
+}

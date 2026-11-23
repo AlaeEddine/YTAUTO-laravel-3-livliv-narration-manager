@@ -1,0 +1,13 @@
+{
+  "name": "livliv-video-renderer",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Headless capture of the Livliv avatar scene + ffmpeg MP4 encoding for L3.",
+  "dependencies": {
+    "ffmpeg-static": "^5.2.0",
+    "ffprobe-static": "^3.1.0",
+    "hyperframes": "^0.9.52",
+    "puppeteer": "^24.10.0"
+  }
+}

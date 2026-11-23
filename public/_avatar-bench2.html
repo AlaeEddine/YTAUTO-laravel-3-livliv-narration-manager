@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>bench2</title>
+<style>body{margin:0;background:#111} canvas{position:fixed;left:-4000px;top:0}</style></head>
+<body><canvas id="stage" width="1920" height="1080"></canvas>
+<script type="module">
+const stage = document.getElementById('stage');
+const ctx = stage.getContext('2d');
+const g = ctx.createLinearGradient(0,0,1920,1080);
+g.addColorStop(0,'#0a0f1f'); g.addColorStop(1,'#1a1033');
+async function run(quality) {
+  ctx.fillStyle = g; ctx.fillRect(0,0,1920,1080);
+  ctx.fillStyle = 'rgba(25,198,181,0.5)';
+  for (let i=0;i<40;i++) ctx.fillRect(40*i, 300, 20, 100);
+  const t0 = performance.now();
+  let bytes = 0;
+  for (let i=0;i<15;i++) { const u = stage.toDataURL('image/jpeg', quality); bytes += u.length*0.75; }
+  const sync = (performance.now()-t0)/15;
+  const t1 = performance.now();
+  const off = stage.transferControlToOffscreen ? null : null;
+  for (let i=0;i<15;i++) { const b = await new Promise((res) => stage.toBlob(res, 'image/jpeg', quality)); bytes += b.size; }
+  const asyncMs = (performance.now()-t1)/15;
+  return { quality, sync: sync.toFixed(1), async: asyncMs.toFixed(1), kb: Math.round(bytes/30/1024) };
+}
+const out = [];
+for (const q of [0.92, 0.85, 0.8]) out.push(await run(q));
+window.__bench = out;
+</script></body></html>

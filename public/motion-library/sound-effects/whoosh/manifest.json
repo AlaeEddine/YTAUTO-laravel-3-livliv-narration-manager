@@ -1,0 +1,35 @@
+{
+    "id": "whoosh",
+    "name": "Whoosh",
+    "category": "sound-effect",
+    "tags": [
+        "whoosh",
+        "transition",
+        "cue"
+    ],
+    "sectors": [
+        "generic"
+    ],
+    "style": "",
+    "colours": [],
+    "formats": [
+        "wav"
+    ],
+    "width": 0,
+    "height": 0,
+    "duration": 0.9,
+    "fps": 0,
+    "alpha": false,
+    "licence": {
+        "name": "Generated in-house (no third-party rights)",
+        "url": "",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "generated",
+    "restrictions": "",
+    "imported_at": "2026-11-16T02:45:30+01:00",
+    "file": "whoosh.wav",
+    "sha256": "1916d8bca5d19b16671b0428101d6ed1a95aa8de722c7810ffe64fa4e2f03ced",
+    "bytes": 172878
+}

@@ -1,0 +1,48 @@
+{
+    "video": "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/public/video/job24_remix_check.mp4",
+    "checked_at": "2026-11-16T02:45:52+01:00",
+    "passed": true,
+    "checks": {
+        "exists": {
+            "ok": true,
+            "detail": "fichier prÃ©sent: job24_remix_check.mp4"
+        },
+        "video_stream": {
+            "ok": true,
+            "detail": "flux vidÃ©o: h264"
+        },
+        "resolution": {
+            "ok": true,
+            "detail": "1920x1080 (attendu 1920x1080)"
+        },
+        "framerate": {
+            "ok": true,
+            "detail": "60 fps (attendu 60)"
+        },
+        "duration": {
+            "ok": true,
+            "detail": "33.20 s (bornes 1â€“900)"
+        },
+        "audio_stream": {
+            "ok": true,
+            "detail": "audio aac 2ch"
+        },
+        "loudness": {
+            "ok": true,
+            "detail": "-16.2 LUFS (cible -16)"
+        },
+        "no_black": {
+            "ok": true,
+            "detail": "0.00 s de noir consÃ©cutif"
+        },
+        "frame_samples": {
+            "ok": true,
+            "detail": "3 captures de contrÃ´le"
+        }
+    },
+    "frames": [
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/24/frame_1.jpg",
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/24/frame_2.jpg",
+        "C:\\Users\\Admin\\Downloads\\YTautomation\\laravel-3-livliv-narration-manager\\storage\\app/qa/24/frame_3.jpg"
+    ]
+}

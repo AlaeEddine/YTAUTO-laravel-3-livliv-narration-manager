@@ -1,0 +1,44 @@
+{
+    "id": "ph-camera-01-sprite",
+    "name": "Camera (baked spin)",
+    "category": "3d-object",
+    "tags": [
+        "camera",
+        "technology",
+        "spin",
+        "baked"
+    ],
+    "sectors": [
+        "technology",
+        "retail"
+    ],
+    "style": "photographic 3D",
+    "colours": [],
+    "formats": [
+        "png"
+    ],
+    "width": 384,
+    "height": 384,
+    "duration": 4,
+    "fps": 24,
+    "alpha": true,
+    "licence": {
+        "name": "CC0 1.0",
+        "url": "https://polyhaven.com/license",
+        "commercial": true,
+        "attribution": ""
+    },
+    "source": "https://polyhaven.com/a/Camera_01",
+    "restrictions": "",
+    "imported_at": "2026-11-16T03:49:39+01:00",
+    "file": "sprite.png",
+    "sha256": "c43d18fd0e435b022b3df69fc54e797ec9f0fc20925939db3ac999818bbef5b1",
+    "bytes": 2308709,
+    "meta": {
+        "frames": 96,
+        "columns": 12,
+        "rows": 8,
+        "cell": 384,
+        "fps": 24
+    }
+}

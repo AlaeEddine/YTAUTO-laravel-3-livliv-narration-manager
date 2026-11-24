@@ -601,7 +601,10 @@ class YouTubePack
             $lines[] = '';
 
             if ($offer !== '') {
-                $lines[] = '👉 معلومات أكثر والتقديم : '.$offer;
+                // URL SEULE sur sa ligne : YouTube auto-linkifie uniquement
+                // un token http(s) complet, pas une URL suivie de ponctuation.
+                $lines[] = '👉 معلومات أكثر والتقديم :';
+                $lines[] = $offer;
                 $lines[] = '';
             }
 
@@ -623,7 +626,8 @@ class YouTubePack
             $lines[] = 'كل مساهمة، مهما كانت بسيطة، كتشجعنا باش نبقاو نقلبو على فرص شغل جديدة فالمغرب، نتأكدو منها ونشاركوها معاكم.';
             $lines[] = '';
             $lines[] = 'شكرا على ثقتكم وعلى الدعم ديالكم! ❤️';
-            $lines[] = '👉 ساهم معانا هنا : '.$donation;
+            $lines[] = '👉 ساهم معانا هنا :';
+            $lines[] = $donation;
 
             // Final hygiene: facts extracted from the vocalised L2 script
             // (company, city, contract, salary) can still carry harakat.
@@ -652,7 +656,10 @@ class YouTubePack
         $lines[] = '';
 
         if ($offer !== '') {
-            $lines[] = '👉 Détails et candidature : '.$offer;
+            // URL SEULE sur sa ligne : YouTube auto-linkifie uniquement
+            // un token http(s) complet, pas une URL suivie de ponctuation.
+            $lines[] = '👉 Détails et candidature :';
+            $lines[] = $offer;
             $lines[] = '';
         }
 
@@ -670,7 +677,8 @@ class YouTubePack
         $lines[] = 'Vous êtes une entreprise ou un recruteur et appréciez notre travail de diffusion des opportunités professionnelles ? Vous pouvez également soutenir notre initiative.';
         $lines[] = 'Chaque contribution nous encourage à continuer à rechercher, vérifier et partager de nouvelles opportunités d\'emploi au Maroc.';
         $lines[] = 'Merci pour votre confiance ! ❤️';
-        $lines[] = '👉 Soutenez-nous ici : '.$donation;
+        $lines[] = '👉 Soutenez-nous ici :';
+        $lines[] = $donation;
 
         return implode("\n", $lines);
     }

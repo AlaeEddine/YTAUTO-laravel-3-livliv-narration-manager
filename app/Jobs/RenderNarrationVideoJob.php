@@ -58,6 +58,21 @@ class RenderNarrationVideoJob implements ShouldQueue
             return;
         }
 
+        // Un rendu rejeté pour ressemblance avec une vidéo déjà produite est
+        // DÉFINITIF : le script et le plan créatif sont les mêmes, un 3e
+        // essai donnera le même résultat ~98 % et mobilise le worker L3
+        // pendant ~2 h pour rien (alors que les jobs suivants attendent).
+        // Même garde-fou quand la limite de tentatives est atteinte : les
+        // retries déjà en file sont ignorés sans toucher à la base à la main.
+        if ($job->video_status === NarrationJob::VIDEO_FAILED && $this->isTerminalFailure($job)) {
+            Log::info('Rendu ignoré : échec définitif (retry inutile)', [
+                'narration_job_id' => $job->id,
+                'error' => $job->video_error,
+            ]);
+
+            return;
+        }
+
         $job->forceFill([
             'video_status' => NarrationJob::VIDEO_RENDERING,
             'video_error' => null,
@@ -262,6 +277,15 @@ class RenderNarrationVideoJob implements ShouldQueue
             return;
         }
 
+        if ($this->isTerminalFailure($fresh)) {
+            Log::warning('Rendu abandonné : doublon définitif', [
+                'narration_job_id' => $fresh->id,
+                'error' => $fresh->video_error,
+            ]);
+
+            return;
+        }
+
         $meta = is_array($fresh->meta) ? $fresh->meta : [];
         $attempts = (int) ($meta['render_attempts'] ?? 0) + 1;
         $meta['render_attempts'] = $attempts;
@@ -281,6 +305,26 @@ class RenderNarrationVideoJob implements ShouldQueue
         ]);
 
         self::dispatch($fresh->id)->delay(now()->addMinutes(5));
+    }
+
+    /**
+     * Un échec n'est pas retryable quand il vient du contrôle anti-doublon
+     * ou quand le budget de tentatives est déjà épuisé : le rendu est
+     * déterministe, rejouer ne peut pas le faire passer et ne fait que
+     * retarder les vidéos suivantes sur l'unique worker L3.
+     */
+    private function isTerminalFailure(NarrationJob $job): bool
+    {
+        $error = (string) ($job->video_error ?? '');
+
+        if ($error !== '' && str_contains($error, 'ressemblance')) {
+            return true;
+        }
+
+        $meta = is_array($job->meta) ? $job->meta : [];
+
+        return $job->status === NarrationJob::STATUS_COMPLETED
+            && (int) ($meta['render_attempts'] ?? 0) >= self::MAX_RENDER_ATTEMPTS;
     }
 
     public function failed(\Throwable $e): void

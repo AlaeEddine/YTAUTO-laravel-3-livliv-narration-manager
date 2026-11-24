@@ -35,6 +35,10 @@ client_secret_*.json
 # Sans ces règles, git add . tentait d'envoyer 32 fichiers > 100 Mo.
 /bootstrap/cache/*.php
 /storage/app/public/
+/storage/app/qa/
+/storage/app/brand/
+/storage/app/creative/
 /storage/framework/
 /storage/logs/
+/public/motion-library/index.json
 *.log

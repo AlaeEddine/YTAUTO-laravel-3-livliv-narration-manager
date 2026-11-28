@@ -99,10 +99,33 @@ class GenerateNarrationJob implements ShouldQueue
                 $sections = $sanitizer->cleanSections((array) ($meta['sections'] ?? []), (string) $job->language);
                 $removed = array_values(array_unique(array_merge($script['removed'], $sections['removed'])));
 
-                if ($removed !== [] || $sections['sections'] !== ($meta['sections'] ?? [])) {
+                // For Arabic, latin/acronym normalization is TTS-only: keep original
+                // text/sections for captions, YouTube pack and display. This avoids
+                // Habibi garbling mixed tokens without regressing visible content.
+                $isArabic = str_starts_with(strtolower((string) $job->language), 'ar');
+                $ttsText = $script['text'];
+                $ttsSections = $sections['sections'];
+
+                if ($removed !== []) {
                     $meta['reference_text_removed'] = $removed;
-                    // Le pack YouTube et les sous-titres lisent `sections` : ils
-                    // doivent contenir exactement le texte envoyé au TTS.
+                }
+
+                if ($isArabic) {
+                    $latinRemoved = array_values(array_filter($removed, fn ($r) => str_starts_with((string) $r, 'latin:') || str_starts_with((string) $r, 'acronym:') || str_starts_with((string) $r, 'latinword:') || $r === 'latin tokens normalized for AR TTS'));
+                    if ($latinRemoved !== []) {
+                        $meta['tts_ar_normalized'] = $latinRemoved;
+                        // restore original cleaned-of-reference text for display/captions
+                        $displayScript = $sanitizer->cleanForDisplay($polish['text'], (string) $job->language);
+                        $displaySections = $sanitizer->cleanSectionsForDisplay((array) ($meta['sections'] ?? $polish['sections']), (string) $job->language);
+                        $meta['sections'] = $displaySections['sections'];
+                        $job = $job->fresh() ?? $job;
+                        $job->forceFill(['text' => $displayScript['text'], 'meta' => $meta])->save();
+                    } elseif ($removed !== [] || $sections['sections'] !== ($meta['sections'] ?? [])) {
+                        $meta['sections'] = $sections['sections'];
+                        $job = $job->fresh() ?? $job;
+                        $job->forceFill(['text' => $script['text'], 'meta' => $meta])->save();
+                    }
+                } elseif ($removed !== [] || $sections['sections'] !== ($meta['sections'] ?? [])) {
                     $meta['sections'] = $sections['sections'];
                     $job = $job->fresh() ?? $job;
                     $job->forceFill(['text' => $script['text'], 'meta' => $meta])->save();
@@ -115,17 +138,18 @@ class GenerateNarrationJob implements ShouldQueue
                     throw new \RuntimeException($tts->health()['message']);
                 }
 
-                // Old AR jobs carry the legacy "arab1" voice explicitly. Resolve
-                // it to the clean short reference so a stale payload cannot bring
-                // back the leaked phrase.
+                // Old AR jobs may carry legacy/empty voice. Resolve empty/male_mar to
+                // configured AR default; keep explicit arab1/arab2 choices (refs are
+                // present and sanitizer strips any reference-text leakage).
                 $voice = $job->voice;
+                $defaultAr = strtolower((string) config('tts.habibi.voice_ar', 'arab1_ref'));
 
                 if ($engineId === 'habibi'
-                    && in_array(strtolower(trim((string) $voice)), ['arab1', 'arab2', 'male_mar', ''], true)) {
-                    $voice = 'arab1_ref';
+                    && in_array(strtolower(trim((string) $voice)), ['male_mar', ''], true)) {
+                    $voice = $defaultAr;
                 }
 
-                $synth = $tts->synthesize($script['text'], $voice);
+                $synth = $tts->synthesize($ttsText, $voice);
 
                 $filename = 'narration_job_'.$job->id.'_'.now()->format('Ymd_His')
                     .'_'.strtolower(Str::random(4)).'.wav';

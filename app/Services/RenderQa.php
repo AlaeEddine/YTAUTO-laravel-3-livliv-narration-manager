@@ -148,14 +148,18 @@ class RenderQa
             $signature = array_merge(...array_map(static fn ($report) => $report['signature'], $reports));
             [$duplicateOf, $similarity] = $this->duplicateLookup($signature, (float) ($probe['format']['duration'] ?? 0), $jobId);
 
+            $duplicateEnabled = (bool) config('video.qa_duplicate_enabled', true);
+            $duplicateThreshold = (float) config('video.qa_duplicate_threshold', 0.975);
             $checks['not_duplicate'] = $this->assert(
-                $duplicateOf === null || $similarity < 0.975,
-                $duplicateOf === null
-                    ? 'aucun rendu comparable en mémoire'
-                    : 'ressemblance '.number_format($similarity * 100, 1, '.', '').' % avec le job '.$duplicateOf
+                ! $duplicateEnabled || $duplicateOf === null || $similarity < $duplicateThreshold,
+                ! $duplicateEnabled
+                    ? 'contrôle doublon désactivé'
+                    : ($duplicateOf === null
+                        ? 'aucun rendu comparable en mémoire'
+                        : 'ressemblance '.number_format($similarity * 100, 1, '.', '').' % avec le job '.$duplicateOf.' (seuil '.number_format($duplicateThreshold * 100, 1, '.', '').' %)')
             );
 
-            if ($checks['not_duplicate']['ok']) {
+            if ($checks['not_duplicate']['ok'] && (bool) config('video.qa_duplicate_enabled', true)) {
                 $this->rememberSignature($signature, $jobId, (float) ($probe['format']['duration'] ?? 0));
             }
         }

@@ -55,6 +55,12 @@ return [
     // box, so 2400 s cut the last frames of job #3. Leave real headroom.
     'timeout_seconds' => (int) env('VIDEO_TIMEOUT', 7200),
 
+    // Blocking QA duplicate check. The livliv avatar layout is intentionally
+    // similar across jobs; keep the guard opt-in/tunable so it does not block
+    // every valid render as a false duplicate.
+    'qa_duplicate_enabled' => (bool) env('VIDEO_QA_DUPLICATE_ENABLED', false),
+    'qa_duplicate_threshold' => (float) env('VIDEO_QA_DUPLICATE_THRESHOLD', 0.995),
+
     // Extra seconds of avatar-only scene after the narration ends.
     'outro_seconds' => (float) env('VIDEO_OUTRO_SECONDS', 1.5),
 ];

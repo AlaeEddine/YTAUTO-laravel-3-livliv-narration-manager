@@ -160,6 +160,7 @@ class YouTubePack
 
         $title = $title !== '' ? $title : $this->fallbackHook($job, $facts, $language);
         $tags = $this->tags($model['tags'] ?? [], $job, $facts, $language);
+        $recommended = $this->recommended($model['recommended'] ?? [], $job, $facts, $language);
 
         [$srtPath, $txtPath] = $this->writeTranscripts($job, $language);
 
@@ -171,7 +172,7 @@ class YouTubePack
             // Metadata stays usable without a picture; the next run retries.
         }
 
-        $description = $this->description($job, $facts, $title, $tags, $language);
+        $description = $this->description($job, $facts, $title, $tags, $language, $recommended);
 
         $job->forceFill([
             'youtube_title' => $this->stripTashkeel($title),
@@ -213,17 +214,18 @@ class YouTubePack
 
         $prompt = "Langue: ".($language === 'ar' ? 'arabe marocain (darija simple, alphabet arabe)' : 'français')."\n"
             .'Titre source : '.$this->stripTashkeel((string) ($job->title ?? ''))."\n"
-            .'Entreprise : '.($facts['company'] ?: '-').' | Ville : '.($facts['location'] ?: '-')
+            .'Entreprise : '.($facts['company'] ?: '-')
             .' | Contrat : '.($facts['contract'] ?: '-').' | Salaire : '.($facts['salary'] ?: '-')."\n\n"
             ."Narration :\n".mb_substr((string) $job->text, 0, 1200)."\n\n"
             .'Produis : {"hook":"titre accrocheur de 45 à 85 caractères (90 MAXIMUM, emojis et FOMO inclus) avec 1 à 3 emojis",'
-            .'"tags":["8 à 12 mots-clés courts en minuscules, sans # et sans phrase"]}.'
+            .'"tags":["8 à 12 mots-clés courts en minuscules, sans # et sans phrase"],'
+            .'"recommended":["4 à 6 recommandations concrètes pour postuler, exclusivement liées au poste (connaissances, compétences, diplômes, certifications, qualifications, expérience). Chaque item court. Pas d\'invention sur l\'offre; formule comme recommandation générale utile."]}.'
             ." Le hook doit créer du FOMO : la peur de rater une bonne opportunité et l'envie de postuler tout de suite (salaire mis en avant, urgence naturelle du type « avant que la place ne parte »)."
             ." Place ce FOMO avant la fin du titre : il ne doit jamais être coupé par la limite de 90 caractères."
             ." Reste honnête : aucun faux délai, aucune pénurie inventée, pas de majuscules hurlantes, pas de point d'exclamation en série."
-            ." Reprends les mots clés du titre source (métier, entreprise, ville), n'invente rien et n'ajoute aucun hashtag."
-            ." Écris le hook SANS aucun signe diacritique arabe (harakat/tachkil) : alphabet arabe nu uniquement."
-            ." En arabe, écris les noms de villes en alphabet arabe (ex. الدار البيضاء, الرباط, مراكش) : jamais un mot latin collé à un préfixe arabe.";
+            ." Reprends les mots clés du titre source (métier, entreprise), n'invente rien et n'ajoute aucun hashtag."
+            ." Ne mentionne JAMAIS la ville ni le lieu dans le hook/titre : le spectateur doit cliquer pour découvrir la ville."
+            ." Écris le hook SANS aucun signe diacritique arabe (harakat/tachkil) : alphabet arabe nu uniquement.";
 
         try {
             $response = Http::timeout(60)
@@ -330,17 +332,13 @@ class YouTubePack
         $emoji = $facts['salary'] !== '' ? '💰' : '💼';
 
         // En arabe, le titre source contient déjà l'enseigne (« مركز دانون »).
-        // Ajouter « Centrale Danone توظف: » en latin ferait perdre la ville
-        // dans la limite de 90 caractères et casserait le SEO arabe.
+        // Ajouter l'entreprise en latin peut casser le SEO/lecture arabe.
         if ($language !== 'ar' && $facts['company'] !== '' && mb_stripos($base, $facts['company']) === false) {
             $base = $facts['company'].' recrute : '.$base;
         }
 
+        // Ville volontairement absente du titre/hook : le spectateur doit cliquer.
         $suffix = '';
-        if ($facts['location'] !== '') {
-            $alreadyThere = $language === 'ar' && $this->mentionsCity($base, $facts['location']);
-            $suffix = $alreadyThere ? '' : ' 📍 '.$facts['location'];
-        }
 
         // FOMO déterministe : le fallback doit pousser à l'action tout de
         // suite, comme le hook du modèle (sans faux délai inventé).
@@ -353,6 +351,75 @@ class YouTubePack
         // fitTitle() keeps this whole FOMO tail intact and shrinks only the
         // offer part when the raw title is too long for YouTube.
         return $this->fitTitle('🚀 '.$base.$suffix, $fomo.' '.$emoji);
+    }
+
+    /**
+     * @param  mixed  $incoming
+     * @param  array<string,string>  $facts
+     * @return list<string>
+     */
+    private function recommended(mixed $incoming, NarrationJob $job, array $facts, string $language): array
+    {
+        $items = [];
+
+        foreach ((array) $incoming as $item) {
+            if (! is_string($item)) {
+                continue;
+            }
+
+            $item = $this->stripTashkeel(trim(preg_replace('/\s+/u', ' ', strip_tags($item)) ?? ''));
+            $item = trim(preg_replace('/^[\-•*\d\.\)\s]+/u', '', $item) ?? $item);
+
+            if ($item === '' || mb_strlen($item) < 6 || mb_strlen($item) > 110) {
+                continue;
+            }
+
+            if (! in_array($item, $items, true)) {
+                $items[] = $item;
+            }
+
+            if (count($items) >= 6) {
+                break;
+            }
+        }
+
+        if ($items !== []) {
+            return $items;
+        }
+
+        $title = mb_strtolower($this->stripTashkeel((string) ($job->title ?? '')));
+        $defaults = $language === 'ar'
+            ? ['خبرة عملية مرتبطة بالمنصب', 'مهارات تواصل وتنظيم قوية', 'إتقان أدوات العمل الأساسية للوظيفة']
+            : ['Expérience concrète liée au poste', 'Bonnes compétences en communication et organisation', 'Maîtrise des outils essentiels du métier'];
+
+        $map = $language === 'ar'
+            ? [
+                ['chef de projet|project manager|مدير مشروع|chef projet', ['قيادة الفريق والتنسيق (Leadership)', 'معرفة بمنهجيات Agile/Scrum', 'خبرة كـ Team Lead أو إدارة مشاريع', 'مهارات التخطيط والمتابعة وإدارة المخاطر']],
+                ['développeur|developer|برمجة|مبرمج|software|full stack', ['إتقان اللغات/الأطر المطلوبة للمنصب', 'خبرة في Git والعمل الجماعي', 'فهم قواعد البيانات وواجهات API', 'قدرة على حل المشاكل وكتابة كود نظيف']],
+                ['commercial|vente|sales|مبيعات|تجاري', ['مهارات إقناع وتفاوض', 'خبرة في تطوير العملاء والمتابعة', 'إتقان CRM وأدوات البيع', 'القدرة على تحقيق الأهداف']],
+                ['comptable|finance|محاسب|مالية', ['إتقان المحاسبة/التقارير المالية', 'دقة وتنظيم عالي', 'معرفة Excel/أنظمة المحاسبة', 'شهادة أو تكوين مناسب ميزة إضافية']],
+                ['rh|ressources humaines|recrut|موارد بشرية|توظيف', ['مهارات تواصل واستقطاب', 'معرفة بأساسيات التوظيف وإدارة الملفات', 'تنظيم ومهنية في التعامل', 'إتقان أدوات Office/ATS حسب المنصب']],
+            ]
+            : [
+                ['chef de projet|project manager|scrum master', ['Leadership et coordination d’équipe', 'Maîtrise Agile/Scrum (certification Scrum est un plus)', 'Expérience en pilotage de projet / Team Lead', 'Planification, suivi et gestion des risques']],
+                ['développeur|developer|software|full stack|data', ['Maîtrise des langages/technos demandés', 'Git, travail collaboratif et bonnes pratiques', 'Bases de données / API selon le poste', 'Capacité de résolution de problèmes']],
+                ['commercial|vente|sales|business', ['Compétences en négociation et persuasion', 'Prospection, suivi client et CRM', 'Orientation résultats et objectifs', 'Bonne communication orale/écrite']],
+                ['comptable|finance|audit', ['Solides bases comptables/financières', 'Rigueur, organisation et confidentialité', 'Excel/outils comptables', 'Diplôme/certification finance-comptabilité est un plus']],
+                ['rh|ressources humaines|recrut', ['Communication et sens du relationnel', 'Bases en recrutement/gestion RH', 'Organisation et gestion administrative', 'Maîtrise outils bureautiques/ATS selon poste']],
+            ];
+
+        foreach ($map as [$pattern, $suggestions]) {
+            if (preg_match('/('.$pattern.')/iu', $title)) {
+                $items = array_merge($items, $suggestions);
+                break;
+            }
+        }
+
+        if ($items === []) {
+            $items = $defaults;
+        }
+
+        return array_values(array_slice(array_unique($items), 0, 6));
     }
 
     /**
@@ -550,8 +617,9 @@ class YouTubePack
     /**
      * @param  array<string,string>  $facts
      * @param  list<string>  $tags
+     * @param  list<string>  $recommended
      */
-    private function description(NarrationJob $job, array $facts, string $title, array $tags, string $language): string
+    private function description(NarrationJob $job, array $facts, string $title, array $tags, string $language, array $recommended = []): string
     {
         $meta = is_array($job->meta) ? $job->meta : [];
         $sections = array_values(array_filter(array_map(
@@ -599,6 +667,14 @@ class YouTubePack
             }
 
             $lines[] = '';
+
+            if ($recommended !== []) {
+                $lines[] = '✅ باش تزيد فرص القبول (حسب المنصب):';
+                foreach ($recommended as $item) {
+                    $lines[] = '• '.$item;
+                }
+                $lines[] = '';
+            }
 
             if ($offer !== '') {
                 // URL SEULE sur sa ligne : YouTube auto-linkifie uniquement
@@ -654,6 +730,14 @@ class YouTubePack
         }
 
         $lines[] = '';
+
+        if ($recommended !== []) {
+            $lines[] = '✅ Pour maximiser vos chances (selon le poste) :';
+            foreach ($recommended as $item) {
+                $lines[] = '• '.$item;
+            }
+            $lines[] = '';
+        }
 
         if ($offer !== '') {
             // URL SEULE sur sa ligne : YouTube auto-linkifie uniquement

@@ -23,6 +23,12 @@ class RenderPageController
 
     public function show(Request $request, int $job): View
     {
+        // Le renderer laisse 120 s à la navigation Chromium. Sous charge
+        // (ffmpeg + Chromium + worker L3), la limite web PHP de 30 s peut
+        // frapper une page pourtant valide et annuler un rendu entier.
+        // On garde une marge au-dessus du budget de navigation.
+        @set_time_limit(300);
+
         $narration = NarrationJob::findOrFail($job);
 
         if ($narration->audio_path === null || $narration->audio_path === '') {

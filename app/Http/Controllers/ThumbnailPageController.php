@@ -19,6 +19,11 @@ class ThumbnailPageController
 
     public function show(Request $request, int $job): View
     {
+        // Même marge que la scène vidéo : la capture de miniature tourne
+        // pendant les rendus et ne doit pas être tuée par la limite PHP de
+        // 30 s de l'hôte web.
+        @set_time_limit(300);
+
         $narration = NarrationJob::findOrFail($job);
         $meta = is_array($narration->meta) ? $narration->meta : [];
         $language = str_starts_with(strtolower((string) $narration->language), 'ar') ? 'ar' : 'fr';

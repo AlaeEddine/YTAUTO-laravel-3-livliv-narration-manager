@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\File;
 
 /**
@@ -18,6 +19,9 @@ class MotionLibrary
     ];
 
     public const SECTORS = ['finance', 'technology', 'luxury', 'retail', 'industrial', 'generic'];
+
+    /** Cache court des manifests vérifiés (voir manifests()). */
+    private const MANIFEST_CACHE_KEY = 'motion-library:manifests:v1';
 
     public function root(): string
     {
@@ -87,6 +91,12 @@ class MotionLibrary
         File::ensureDirectoryExists($dir);
         file_put_contents($dir.'/manifest.json', json_encode($record, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
 
+        try {
+            Cache::forget(self::MANIFEST_CACHE_KEY);
+        } catch (\Throwable) {
+            // Un cache indisponible ne doit pas empêcher l'enregistrement.
+        }
+
         return $record;
     }
 
@@ -95,37 +105,44 @@ class MotionLibrary
      */
     public function manifests(): array
     {
-        $entries = [];
-        $root = $this->root();
+        // hash_file() sur les assets domine cet appel et la page de rendu le
+        // demande deux fois par capture. Hacher ~20 Mo à chaque requête rendait
+        // la scène assez lente pour dépasser les limites PHP/Chromium quand
+        // ffmpeg tournait. Les manifests sont petits : on met le résultat
+        // vérifié en cache quelques minutes et on l'invalide à l'enregistrement.
+        return Cache::remember(self::MANIFEST_CACHE_KEY, now()->addSeconds(120), function (): array {
+            $entries = [];
+            $root = $this->root();
 
-        if (! is_dir($root)) {
-            return [];
-        }
-
-        foreach (File::allFiles($root) as $file) {
-            if ($file->getFilename() !== 'manifest.json') {
-                continue;
+            if (! is_dir($root)) {
+                return [];
             }
 
-            $decoded = json_decode((string) file_get_contents($file->getPathname()), true);
+            foreach (File::allFiles($root) as $file) {
+                if ($file->getFilename() !== 'manifest.json') {
+                    continue;
+                }
 
-            if (! is_array($decoded) || ! isset($decoded['id'], $decoded['category'])) {
-                continue;
+                $decoded = json_decode((string) file_get_contents($file->getPathname()), true);
+
+                if (! is_array($decoded) || ! isset($decoded['id'], $decoded['category'])) {
+                    continue;
+                }
+
+                if (($decoded['licence']['commercial'] ?? false) !== true) {
+                    continue;
+                }
+
+                $decoded['_path'] = $file->getPathname();
+                $decoded['_ok'] = is_file($file->getPath().'/'.($decoded['file'] ?? ''))
+                    && ($decoded['sha256'] ?? '') !== ''
+                    && hash_file('sha256', $file->getPath().'/'.($decoded['file'] ?? '')) === $decoded['sha256'];
+
+                $entries[] = $decoded;
             }
 
-            if (($decoded['licence']['commercial'] ?? false) !== true) {
-                continue;
-            }
-
-            $decoded['_path'] = $file->getPathname();
-            $decoded['_ok'] = is_file($file->getPath().'/'.($decoded['file'] ?? ''))
-                && ($decoded['sha256'] ?? '') !== ''
-                && hash_file('sha256', $file->getPath().'/'.($decoded['file'] ?? '')) === $decoded['sha256'];
-
-            $entries[] = $decoded;
-        }
-
-        return $entries;
+            return $entries;
+        });
     }
 
     /**

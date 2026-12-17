@@ -52,16 +52,94 @@ class YouTubePack
         'marrakech' => 'مراكش',
         'marrakesh' => 'مراكش',
         'fes' => 'فاس',
+        'fès' => 'فاس',
         'tanger' => 'طنجة',
         'tangier' => 'طنجة',
         'agadir' => 'أكادير',
         'meknes' => 'مكناس',
+        'meknès' => 'مكناس',
         'oujda' => 'وجدة',
         'kenitra' => 'القنيطرة',
+        'kénitra' => 'القنيطرة',
         'tetouan' => 'تطوان',
+        'tétouan' => 'تطوان',
         'sale' => 'سلا',
+        'salé' => 'سلا',
         'khenifra' => 'خنيفرا',
         'khénifra' => 'خنيفرا',
+        'dar bouazza' => 'دار بوعزة',
+        'darbouazza' => 'دار بوعزة',
+        'dar bouaza' => 'دار بوعزة',
+        'bouznika' => 'بوزنيقة',
+        'bouskoura' => 'بوسكورة',
+        'el jadida' => 'الجديدة',
+        'temara' => 'تمارة',
+        'témara' => 'تمارة',
+        'berrechid' => 'برشيد',
+        'settat' => 'سطات',
+        'mohammedia' => 'المحمدية',
+        // Villes encore absentes de l'ancienne liste : sans elles, le titre
+        // publié gardait « Nador », « Sidi Ifni », « Sidi Maarouf », etc.
+        'nador' => 'الناظور',
+        'sidi ifni' => 'سيدي إفني',
+        'sidi kacem' => 'سيدي قاسم',
+        'sidi slimane' => 'سيدي سليمان',
+        'sidi maarouf' => 'سيدي معروف',
+        'sidi marouf' => 'سيدي معروف',
+        'taounate' => 'تاونات',
+        'khemisset' => 'الخميسات',
+        'khémisset' => 'الخميسات',
+        'beni mellal' => 'بني ملال',
+        'béni mellal' => 'بني ملال',
+        'safi' => 'آسفي',
+        'essaouira' => 'الصويرة',
+        'errachidia' => 'الرشيدية',
+        'ouarzazate' => 'ورزازات',
+        'laayoune' => 'العيون',
+        'laâyoune' => 'العيون',
+        'dakhla' => 'الداخلة',
+        'guelmim' => 'كلميم',
+        'khouribga' => 'خريبكة',
+        'fnideq' => 'الفنيدق',
+        'martil' => 'مرتيل',
+        'asilah' => 'أصيلة',
+        'larache' => 'العرائش',
+        'chefchaouen' => 'شفشاون',
+        'taza' => 'تازة',
+        'berkane' => 'بركان',
+        'jerada' => 'جرادة',
+        'figuig' => 'فكيك',
+        'bouarfa' => 'بوعرفة',
+        'midelt' => 'ميدلت',
+        'azrou' => 'أزرو',
+        'ifrane' => 'إفران',
+        'sidi bennour' => 'سيدي بنور',
+        'azemmour' => 'أزمور',
+        'zaio' => 'زايو',
+        'oued zem' => 'واد زم',
+        'oued zemm' => 'واد زم',
+        'nouaceur' => 'الدار البيضاء',
+        'nouasseur' => 'الدار البيضاء',
+        'casa nouacer' => 'الدار البيضاء',
+        // Graphies arabes alternatives lues dans les titres publiés.
+        'تانجر' => 'طنجة',
+        'طنجه' => 'طنجة',
+        'كازابلانكا' => 'الدار البيضاء',
+        'كازا' => 'الدار البيضاء',
+        'الرباط' => 'الرباط',
+        'مراكش' => 'مراكش',
+        'اكادير' => 'أكادير',
+        'أگادير' => 'أكادير',
+    ];
+
+    /**
+     * Villes dont le nom arabe est aussi un mot courant (« الجديدة » = la
+     * nouvelle, « الداخلة » = l'intérieure, « العيون » = les yeux). Leur forme
+     * nue n'est retirée que si c'est réellement la ville de l'offre, sinon on
+     * casserait un titre parfaitement valide.
+     */
+    private const AR_AMBIGUOUS_PLACES = [
+        'الجديدة', 'الداخلة', 'العيون', 'الصويرة', 'سلا', 'فاس', 'تازة', 'أزرو', 'إفران',
     ];
 
     /**
@@ -137,28 +215,34 @@ class YouTubePack
 
         $title = $this->cleanHook((string) ($model['hook'] ?? ''), $language);
 
-        // Le modèle peut inventer une autre ville (ex. « الداخلة » alors que
-        // l'offre est à كازابلانكا / الدار البيضاء) ou changer le rôle
-        // (« مساعد إداري » au lieu de « مساندة إدارة »). On rejette alors son
-        // hook et on reconstruit le titre depuis les faits de l'offre.
-        if ($language === 'ar' && $title !== '') {
-            $expectedCity = $this->expectedCity($job, $facts);
+        // Le spectateur doit cliquer pour découvrir la ville : on la retire du
+        // titre, en arabe comme en français (formes latines, arabes et
+        // hybrides). Le prompt le demande déjà au modèle, mais il l'ignore
+        // régulièrement (« مكاتب Foundever في الرباط »).
+        $title = $this->stripPlaces($title, $facts, $language);
 
-            if (($expectedCity !== '' && ! $this->mentionsCity($title, $expectedCity))
-                || ! $this->keepsRole($title, $job)) {
-                $title = '';
-            }
+        // Le modèle peut changer le rôle (« مساعد إداري » au lieu de
+        // « مساندة إدارة »). On rejette alors son hook et on reconstruit le
+        // titre depuis les faits de l'offre.
+        if ($language === 'ar' && $title !== '' && ! $this->keepsRole($title, $job)) {
+            $title = '';
         }
 
         // Le LLM raccourcit parfois « 500 000 » en « 500k/an » : ce n'est pas
         // la même information. Un chiffre groupé présent dans l'offre doit
         // rester intact dans le titre publié, sinon on reprend le titre
-        // déterministe (qui garde la ville, le rôle et le FOMO).
+        // déterministe (qui garde le rôle et le FOMO ; la ville est retirée
+        // juste après, dans les deux cas).
         if ($title !== '' && self::hookAltersNumber($title, $facts['salary'])) {
             $title = '';
         }
 
         $title = $title !== '' ? $title : $this->fallbackHook($job, $facts, $language);
+
+        // Dernier filet : le fallback part du titre source L2, qui contient
+        // presque toujours la ville (« Technicien maintenance Casablanca »).
+        $title = $this->stripPlaces($title, $facts, $language);
+
         $tags = $this->tags($model['tags'] ?? [], $job, $facts, $language);
         $recommended = $this->recommended($model['recommended'] ?? [], $job, $facts, $language);
 
@@ -275,6 +359,24 @@ class YouTubePack
         }
 
         $hook = trim(preg_replace('/\s*#[\p{L}\p{N}_]+/u', '', $hook) ?? '');
+
+        // Pas d'icône horloge dans un titre d'offre d'emploi : elle n'apporte
+        // aucune information et se retrouve coupée en plein milieu sur la
+        // miniature (« Perdez ⏰ Postule… »). L'horloge servait souvent de
+        // séparateur : on la remplace par un tiret, pas par rien.
+        $hook = preg_replace('/[\x{231A}\x{231B}\x{23F0}-\x{23F3}\x{23F8}-\x{23FA}]/u', ' — ', $hook) ?? $hook;
+        $hook = preg_replace('/\s*([!?؟….;:])\s*—\s*/u', '$1 ', $hook) ?? $hook;
+        $hook = preg_replace('/(?:—\s*){2,}/u', '— ', $hook) ?? $hook;
+        $hook = $this->trimPunct($hook);
+
+        // Un emoji orphelin en fin de phrase donnerait « … parte 🚀 ! » après
+        // l'ajout de la ponctuation : on le retire (le préfixe suffit).
+        $hook = preg_replace('/[\p{So}\p{Sk}\x{200D}\x{FE0F}\s]+$/u', '', $hook) ?? $hook;
+
+        // Un « Ne perdez pas… » / « N'oubliez pas… » isolé est un CTA faible :
+        // il est retiré avant d'ajouter le FOMO déterministe, sinon on obtient
+        // deux appels à l'action et des fragments (« Perdez ») après troncature.
+        $hook = $this->stripSoftCta($hook);
         $hook = trim(preg_replace('/\s+/u', ' ', $hook) ?? '');
 
         if ($hook === '' || mb_strlen($hook) < 10) {
@@ -287,7 +389,118 @@ class YouTubePack
 
         // Never truncate blindly: a title longer than the limit would lose
         // its call-to-action. Resize the informative part, keep the FOMO.
-        return $this->fitFomoTitle($hook, $language);
+        $title = $this->fitFomoTitle($hook, $language);
+
+        // Dernier filet : le modèle produit parfois un titre déjà coupé à 90
+        // caractères (« … Avant Qu'elle Disparaiss ») ou finissant sur un
+        // fragment (« … avant qu'il n'y ait plus »), et il colle parfois le
+        // contrat au mot suivant (« cdirecurement »). Un titre non réparable
+        // est rejeté : le fallback déterministe reprend alors l'offre réelle.
+        $title = $this->repairTitleArtifacts($title);
+
+        if ($this->looksTruncated($title)) {
+            return '';
+        }
+
+        return $title;
+    }
+
+    /**
+     * Répare les artefacts de génération les plus fréquents sans jamais
+     * toucher au sens de l'offre.
+     */
+    private function repairTitleArtifacts(string $title): string
+    {
+        $title = $this->stripGluedContract($title);
+
+        // « CDI.. » / « … تطبيق.. » : la double ponctuation vient du modèle.
+        $title = preg_replace('/\s*(?<!\d)\.{2,}(?!\d)\s*/u', ' — ', $title) ?? $title;
+        $title = preg_replace('/(?:—\s*){2,}/u', '— ', $title) ?? $title;
+
+        // Séparateur orphelin en fin de titre.
+        $title = preg_replace('/[\s—–-]+$/u', '', $title) ?? $title;
+
+        // « ! avant » -> « ! Avant » (le modèle renvoie souvent une phrase
+        // toute en minuscules après le premier segment).
+        $title = preg_replace_callback(
+            '/^([\p{So}\p{Sk}\x{200D}\x{FE0F}\s]*)(\p{Ll})/u',
+            static fn (array $m): string => $m[1].mb_strtoupper($m[2], 'UTF-8'),
+            $title,
+            1
+        ) ?? $title;
+        $title = preg_replace_callback(
+            '/([!?؟])\s+(\p{Ll})/u',
+            static fn (array $m): string => $m[1].' '.mb_strtoupper($m[2], 'UTF-8'),
+            $title
+        ) ?? $title;
+
+        return trim(preg_replace('/\s+/u', ' ', $title) ?? $title);
+    }
+
+    /** « cdirecurement », « CDIrecrutement » -> « CDI recrutement ». */
+    private function stripGluedContract(string $title): string
+    {
+        $title = preg_replace('/\bcdi(?=[a-zà-ÿ]{3,})/iu', 'CDI ', $title) ?? $title;
+        $title = preg_replace('/\bcdd(?=[a-zà-ÿ]{3,})/iu', 'CDD ', $title) ?? $title;
+        $title = preg_replace('/\brecurement\b/iu', 'recrutement', $title) ?? $title;
+        // Contrat isolé : toujours en majuscules (jamais « cdi »).
+        $title = preg_replace_callback('/\b(cdi|cdd)\b/iu', static fn (array $m): string => strtoupper($m[1]), $title) ?? $title;
+
+        return $title;
+    }
+
+    /**
+     * Vrai quand le titre s'arrête au milieu d'une phrase : coupé pile à la
+     * limite de 90 caractères, ou terminé par un mot de liaison laissé
+     * orphelin (« … avant qu'il n'y ait plus », « … Comment Gagner Cette »).
+     */
+    private function looksTruncated(string $title): bool
+    {
+        $title = trim($title);
+
+        if ($title === '') {
+            return true;
+        }
+
+        $withoutTrailingPunct = preg_replace('/[\s\p{P}\p{S}]+$/u', '', $title) ?? $title;
+
+        if (preg_match('/([\p{L}\p{N}\'’]+)$/u', $withoutTrailingPunct, $m) !== 1) {
+            return false;
+        }
+
+        $last = mb_strtolower($m[1], 'UTF-8');
+
+        if (in_array($last, $this->trailingFragments(), true)) {
+            return true;
+        }
+
+        // Verbe de FOMO coupé en plein mot : « … Avant Qu'elle Disparaiss ».
+        // Le radical seul n'existe pas en français : c'est toujours une coupe.
+        foreach (['disparaiss', 'termin', 'expir', 'ferm', 'finiss', 'clotur', 'clôtur', 'ecoul', 'écoul'] as $stem) {
+            if ($last === $stem) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> mots qui ne peuvent jamais terminer un titre */
+    private function trailingFragments(): array
+    {
+        return [
+            // français
+            'plus', 'cette', 'cet', 'ce', 'ces', 'votre', 'vos', 'son', 'sa', 'ses',
+            'notre', 'nos', 'leur', 'leurs', 'mon', 'ma', 'mes', 'que', 'qui', 'dont',
+            'ne', 'pas', 'y', 'n', 'qu', 'd', 'l', 's', 'c', 'j', 'm', 't',
+            'et', 'ou', 'mais', 'car', 'si', 'très', 'bien', 'avant', 'avec', 'sans',
+            'sous', 'sur', 'dans', 'pour', 'par', 'chez', 'vers', 'entre', 'dès',
+            'ait', 'soit', 'être', 'avoir', 'de', 'du', 'des', 'la', 'le', 'les',
+            'un', 'une', 'en', 'au', 'aux', 'à',
+            // arabe
+            'في', 'من', 'على', 'إلى', 'مع', 'و', 'أو', 'أن', 'إن', 'قد', 'ما',
+            'لا', 'عن', 'هذا', 'هذه', 'ذلك', 'التي', 'الذي', 'كل', 'بعد', 'قبل',
+        ];
     }
 
     /**
@@ -323,11 +536,10 @@ class YouTubePack
         $base = $this->stripTashkeel(trim((string) ($job->title ?? '')));
         $base = $base !== '' ? $base : trim(mb_substr((string) $job->text, 0, 90));
 
-        // Le titre source peut encore contenir « كازابلانكا » : le fallback
-        // doit publier la forme arabe normalisée, pas une ville latine.
-        if ($language === 'ar') {
-            $base = $this->normalizeArabicPlaces($base);
-        }
+        // Le titre source L2 contient presque toujours la ville. On la retire
+        // avant de mesurer la longueur, sinon elle consomme les caractères
+        // utiles du titre (et réapparaît sur la miniature).
+        $base = $this->stripPlaces($base, $facts, $language);
 
         $emoji = $facts['salary'] !== '' ? '💰' : '💼';
 
@@ -341,10 +553,11 @@ class YouTubePack
         $suffix = '';
 
         // FOMO déterministe : le fallback doit pousser à l'action tout de
-        // suite, comme le hook du modèle (sans faux délai inventé).
+        // suite, comme le hook du modèle (sans faux délai inventé). Pas
+        // d'icône horloge : elle n'a aucun sens à côté d'une offre d'emploi.
         $fomo = $language === 'ar'
-            ? ' ⏰ قدم دابا قبل ما تفوتك الفرصة'
-            : ' ⏰ Postule avant que la place ne parte';
+            ? ' قدم دابا قبل ما تفوتك الفرصة'
+            : ' Postulez avant que la place ne parte';
 
         // Strip again AFTER assembling: the FOMO suffix, the company and the
         // location can themselves carry harakat (e.g. the chadda in « قدم »).
@@ -521,52 +734,170 @@ class YouTubePack
             return '';
         }
 
+        // Strip harakat before matching: vocalised mixed forms like
+        // بِكَاسٍablanca miss plain keys and leak into titles/thumbnails.
+        $text = $this->stripTashkeel($text);
+
         foreach (self::AR_PLACES as $from => $to) {
-            $text = preg_replace('/'.preg_quote((string) $from, '/').'/iu', (string) $to, $text) ?? $text;
+            $from = (string) $from;
+
+            // Une clé purement latine doit être un mot entier : sinon
+            // « Safi » remplacerait le début de « Safir », etc.
+            $pattern = preg_match('/^[A-Za-z]/', $from)
+                ? '/(?<![\p{L}])'.preg_quote($from, '/').'(?![\p{L}])/iu'
+                : '/'.preg_quote($from, '/').'/iu';
+
+            $text = preg_replace($pattern, (string) $to, $text) ?? $text;
         }
+
+        // Catch remnants of broken hybrid city forms after tashkeel stripping.
+        $text = preg_replace('/ب?كَ?ا?س?\s*ablanca/iu', 'بالدار البيضاء', $text) ?? $text;
+        $text = preg_replace('/(?<!ال)دار البيضاء/u', 'الدار البيضاء', $text) ?? $text;
 
         return $this->stripTashkeel($text);
     }
 
     /**
-     * Ville attendue pour un titre arabe : métadonnées L2 si présentes,
-     * sinon première ville reconnue dans le titre source vocalisé.
+     * Retire toute mention de ville du titre publié : le spectateur doit
+     * cliquer pour la découvrir. Gère les formes latines, arabes et hybrides,
+     * ainsi que la préposition qui les précède (« à Casablanca »,
+     * « في الرباط », « بالدار البيضاء »).
+     *
+     * @param  array<string,string>  $facts
      */
-    private function expectedCity(NarrationJob $job, array $facts): string
+    private function stripPlaces(string $value, array $facts, string $language): string
     {
-        if ($facts['location'] !== '') {
-            return $this->normalizeArabicPlaces($facts['location']);
+        if ($value === '') {
+            return '';
         }
 
-        $source = $this->normalizeArabicPlaces($this->stripTashkeel((string) ($job->title ?? '')));
+        $value = $this->stripTashkeel($value);
 
-        foreach (array_unique(array_values(self::AR_PLACES)) as $city) {
-            if (mb_stripos($source, (string) $city) !== false) {
-                return (string) $city;
+        // En arabe, une ville latine doit d'abord prendre sa forme arabe pour
+        // être reconnue (« بكاسablanca » -> « بالدار البيضاء »).
+        if ($language === 'ar') {
+            $value = $this->normalizeArabicPlaces($value);
+        }
+
+        $candidates = [];
+
+        foreach (self::AR_PLACES as $latin => $arabic) {
+            $candidates[] = (string) $latin;
+            $candidates[] = (string) $arabic;
+        }
+
+        // La localisation exacte de l'offre peut contenir une ville absente de
+        // la table (nouvelle commune, quartier). On l'ajoute par morceaux, en
+        // ignorant le pays qui reste un mot-clé SEO légitime.
+        foreach (preg_split('/\s*(?:,|،|\/|-)\s*/u', (string) ($facts['location'] ?? '')) ?: [] as $part) {
+            $part = trim($part);
+
+            if ($part !== '' && mb_strlen($part) >= 3
+                && ! in_array(mb_strtolower($part), ['maroc', 'morocco', 'المغرب'], true)) {
+                $candidates[] = $part;
             }
         }
 
-        return '';
+        $candidates = array_values(array_unique(array_filter(
+            $candidates,
+            static fn (string $city): bool => trim($city) !== ''
+        )));
+
+        // Les formes longues d'abord : « Dar Bouazza » avant « Bouazza ».
+        usort($candidates, static fn (string $a, string $b): int => mb_strlen($b) <=> mb_strlen($a));
+
+        $expected = $this->normalizeArabicPlaces($this->stripTashkeel((string) ($facts['location'] ?? '')));
+
+        foreach ($candidates as $city) {
+            $quoted = preg_quote($city, '/');
+
+            if (preg_match('/[A-Za-z]/', $city)) {
+                // « à Casablanca », « de Rabat », « près de Tanger ».
+                $value = preg_replace(
+                    '/(?<![\p{L}])(?:à|a|de|du|des|sur|vers|près\s+de|près\s+d[\'’])\s*'.$quoted.'(?![\p{L}])/iu',
+                    ' ',
+                    $value
+                ) ?? $value;
+
+                $value = preg_replace('/(?<![\p{L}])'.$quoted.'(?![\p{L}])/iu', ' ', $value) ?? $value;
+
+                continue;
+            }
+
+            // Arabe : « في الرباط », « بالدار البيضاء », « والدار البيضاء »
+            // (conjonction « و » collée), puis forme nue.
+            $value = preg_replace(
+                '/(?<![\p{Arabic}])(?:و|ف)?(?:في|ب|من|إلى|على)\s*'.$quoted.'(?![\p{Arabic}])/u',
+                ' ',
+                $value
+            ) ?? $value;
+
+            // « الوظيفة الجديدة » ne doit pas devenir « الوظيفة » : la forme
+            // nue d'une ville ambiguë n'est retirée que si c'est bien la ville
+            // de l'offre.
+            if (in_array($city, self::AR_AMBIGUOUS_PLACES, true)
+                && mb_stripos($expected, $city) === false) {
+                continue;
+            }
+
+            $value = preg_replace('/(?<![\p{Arabic}])(?:و|ف)?'.$quoted.'(?![\p{Arabic}])/u', ' ', $value) ?? $value;
+        }
+
+        $value = preg_replace('/\s+/u', ' ', $value) ?? $value;
+
+        // Ne pas supprimer l'espace avant « ! » / « ? » : c'est la
+        // typographie française normale (« sans délai ! Postule… »).
+        $value = preg_replace('/([!?؟])\s*[!?؟]+/u', '$1', $value) ?? $value;
+        // « CDI , — Postule » : la virgule orpheline devant le séparateur.
+        $value = preg_replace('/\s*[,;:،]\s*—/u', ' —', $value) ?? $value;
+        $value = preg_replace('/([,;:])\s*[,;:]+/u', '$1', $value) ?? $value;
+        // L'épinglette de localisation n'a plus de sens une fois la ville
+        // retirée ; on nettoie aussi la virgule qu'elle laisse derrière elle.
+        $value = preg_replace('/[\x{1F4CD}\x{1F4CC}]/u', ' ', $value) ?? $value;
+        $value = preg_replace('/\s*[,،]\s*—/u', ' —', $value) ?? $value;
+        $value = preg_replace('/\s*[,،]\s*$/u', '', $value) ?? $value;
+        $value = preg_replace('/\s+/u', ' ', $value) ?? $value;
+        $value = preg_replace('/\s+—\s*/u', ' — ', $value) ?? $value;
+        $value = $this->trimPunct($value);
+        $value = $this->trimDanglingWords($value);
+
+        return $this->trimPunct($value);
     }
 
     /**
-     * Le titre doit mentionner la ville de l'offre. Accepte « الدار البيضاء »
-     * et « كازابلانكا » (normalisée avant comparaison), refuse « الداخلة ».
+     * trim()/rtrim() avec une liste de caractères travaillent octet par octet :
+     * « –— » y coupe un emoji final en plein milieu et rend la chaîne invalide
+     * en UTF-8 (le titre finissait alors vide). On passe par des regex /u.
      */
-    private function mentionsCity(string $title, string $city): bool
+    private function trimPunct(string $value): string
     {
-        $title = $this->normalizeArabicPlaces($this->stripTashkeel($title));
-        $city = $this->normalizeArabicPlaces($this->stripTashkeel($city));
+        $value = preg_replace('/^[\s,;:،!?؟.\-–—]+/u', '', $value) ?? $value;
 
-        foreach (preg_split('/\s*(?:،|,|-|;|\/)\s*/u', $city) ?: [] as $part) {
-            $part = trim($part);
+        return preg_replace('/[\s,;:،!?؟.\-–—]+$/u', '', $value) ?? $value;
+    }
 
-            if ($part !== '' && mb_stripos($title, $part) !== false) {
-                return true;
-            }
+    /**
+     * Retire les CTA négatifs/génériques du modèle (« Ne perdez pas cette
+     * chance », « N'oubliez pas… ») : ils sont souvent tronqués en plein
+     * milieu (« Perdez ») et doublonnent le FOMO déterministe.
+     */
+    private function stripSoftCta(string $value): string
+    {
+        $patterns = [
+            '/\s*(?:ne\s+)?perd(?:ez|s|re)?\b.*$/iu',
+            '/\s*(?:n[\'’])?oubliez\b.*$/iu',
+            '/\s*(?:ne\s+)?ratez\b.*$/iu',
+            '/\s*(?:ne\s+)?manquez\b.*$/iu',
+            '/\s*d[ée]p[êe]chez[-\s]?vous\b.*$/iu',
+        ];
+
+        foreach ($patterns as $pattern) {
+            $value = preg_replace($pattern, '', $value) ?? $value;
         }
 
-        return false;
+        $value = $this->trimPunct(trim(preg_replace('/\s+/u', ' ', $value) ?? $value));
+
+        return $value;
     }
 
     /**
@@ -986,8 +1317,8 @@ class YouTubePack
         $split = $this->splitFomo($hook, $language);
         $head = $split[0] ?? $hook;
         $tail = $split[1] ?? ($language === 'ar'
-            ? '⏰ قدم دابا قبل ما تفوتك الفرصة'
-            : '⏰ Postule avant que la place ne parte');
+            ? ' قدم دابا قبل ما تفوتك الفرصة'
+            : ' Postulez avant que la place ne parte');
 
         return $this->fitTitle($head, $tail);
     }
@@ -1051,9 +1382,10 @@ class YouTubePack
     {
         $head = trim($this->stripTashkeel($head));
         $tail = trim($this->stripTashkeel($tail));
+        $separator = $this->titleSeparator($head);
 
-        if (mb_strlen($head.' '.$tail) <= self::TITLE_MAX) {
-            return $head.' '.$tail;
+        if (mb_strlen($head.$separator.$tail) <= self::TITLE_MAX) {
+            return $head.$separator.$tail;
         }
 
         // A pathological tail is shortened, but never below 12 characters
@@ -1062,10 +1394,20 @@ class YouTubePack
             $tail = $this->limit($tail, self::TITLE_MAX - 12);
         }
 
-        $head = $this->limit($head, self::TITLE_MAX - mb_strlen($tail) - 1);
+        $head = $this->limit($head, self::TITLE_MAX - mb_strlen($tail) - mb_strlen($separator));
         $head = $this->trimDanglingWords($head);
+        $separator = $this->titleSeparator($head);
 
-        return trim($head.' '.$tail);
+        return trim($head.$separator.$tail);
+    }
+
+    /**
+     * Évite le faux run-on arabe/français quand aucun signe de ponctuation ne
+     * sépare l'accroche de son FOMO (« … خدمة عملاء قدم دابا… »).
+     */
+    private function titleSeparator(string $head): string
+    {
+        return preg_match('/[!?؟….;:]$/u', $head) ? ' ' : ' — ';
     }
 
     /**
@@ -1075,7 +1417,12 @@ class YouTubePack
     {
         $dangling = [
             'à', 'de', 'dans', 'pour', 'avec', 'sur', 'et', 'le', 'la', 'les',
-            'un', 'une', 'en', 'au', 'aux', 'du', 'des', 'في', 'من', 'على', 'إلى', 'مع', 'و',
+            'un', 'une', 'en', 'au', 'aux', 'du', 'des',
+            // Mots interrogatifs/démonstratifs : quand la coupe tombe juste
+            // après eux on obtient « … Foundever : Comment — Postulez… ».
+            'comment', 'pourquoi', 'quel', 'quelle', 'quels', 'quelles',
+            'combien', 'cette', 'cet', 'ces', 'ce',
+            'في', 'من', 'على', 'إلى', 'مع', 'و',
         ];
 
         for ($i = 0; $i < 3; $i++) {
